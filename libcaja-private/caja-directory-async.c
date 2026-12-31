@@ -913,7 +913,9 @@ should_skip_file (CajaDirectory *directory, GFileInfo *info)
         show_hidden_files_changed_callback (NULL);
     }
 
-    if (!show_hidden_files && g_file_info_get_is_hidden (info))
+    if (!show_hidden_files &&
+        g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) &&
+        g_file_info_get_is_hidden (info))
     {
         return TRUE;
     }

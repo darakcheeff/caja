@@ -1,0 +1,74 @@
+diff --git a/libcaja-private/caja-bookmark.c b/libcaja-private/caja-bookmark.c
+index aeb3e05..1e9c983 100644
+--- a/libcaja-private/caja-bookmark.c
++++ b/libcaja-private/caja-bookmark.c
+@@ -325,7 +325,11 @@ caja_bookmark_icon_is_different (CajaBookmark *bookmark,
+                                  GIcon *new_icon)
+ {
+     g_assert (CAJA_IS_BOOKMARK (bookmark));
+-    g_assert (new_icon != NULL);
++
++    if (new_icon == NULL)
++    {
++        return FALSE;
++    }
+ 
+     if (bookmark->details->icon == NULL)
+     {
+@@ -362,6 +366,10 @@ caja_bookmark_update_icon (CajaBookmark *bookmark)
+                                       CAJA_FILE_ATTRIBUTES_FOR_ICON))
+     {
+         new_icon = caja_file_get_gicon (bookmark->details->file, 0);
++        if (new_icon == NULL)
++        {
++            return FALSE;
++        }
+         if (caja_bookmark_icon_is_different (bookmark, new_icon))
+         {
+             if (bookmark->details->icon)
+diff --git a/libcaja-private/caja-directory-async.c b/libcaja-private/caja-directory-async.c
+index 8a9c021..a0cfc26 100644
+--- a/libcaja-private/caja-directory-async.c
++++ b/libcaja-private/caja-directory-async.c
+@@ -913,7 +913,9 @@ should_skip_file (CajaDirectory *directory, GFileInfo *info)
+         show_hidden_files_changed_callback (NULL);
+     }
+ 
+-    if (!show_hidden_files && g_file_info_get_is_hidden (info))
++    if (!show_hidden_files &&
++        g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) &&
++        g_file_info_get_is_hidden (info))
+     {
+         return TRUE;
+     }
+diff --git a/libcaja-private/caja-file.c b/libcaja-private/caja-file.c
+index 1ebfc71..f167088 100644
+--- a/libcaja-private/caja-file.c
++++ b/libcaja-private/caja-file.c
+@@ -2192,8 +2192,10 @@ update_info_internal (CajaFile *file,
+ 	}
+ 	file->details->is_symlink = is_symlink;
+ 
+-	is_hidden = g_file_info_get_is_hidden (info);
+-	is_backup = g_file_info_get_is_backup (info);
++	is_hidden = g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) &&
++	            g_file_info_get_is_hidden (info);
++	is_backup = g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_BACKUP) &&
++	            g_file_info_get_is_backup (info);
+ 	if (file->details->is_hidden != is_hidden ||
+ 	    file->details->is_backup != is_backup) {
+ 		changed = TRUE;
+diff --git a/libcaja-private/caja-search-engine-simple.c b/libcaja-private/caja-search-engine-simple.c
+index cdf7ef9..d52af46 100644
+--- a/libcaja-private/caja-search-engine-simple.c
++++ b/libcaja-private/caja-search-engine-simple.c
+@@ -487,7 +487,8 @@ visit_directory (GFile *dir, SearchThreadData *data)
+ 
+     while ((info = g_file_enumerator_next_file (enumerator, data->cancellable, NULL)) != NULL)
+     {
+-        if (g_file_info_get_is_hidden (info))
++        if (g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) &&
++            g_file_info_get_is_hidden (info))
+         {
+             goto next;
+         }

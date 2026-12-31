@@ -2192,8 +2192,10 @@ update_info_internal (CajaFile *file,
 	}
 	file->details->is_symlink = is_symlink;
 
-	is_hidden = g_file_info_get_is_hidden (info);
-	is_backup = g_file_info_get_is_backup (info);
+	is_hidden = g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_HIDDEN) &&
+	            g_file_info_get_is_hidden (info);
+	is_backup = g_file_info_has_attribute (info, G_FILE_ATTRIBUTE_STANDARD_IS_BACKUP) &&
+	            g_file_info_get_is_backup (info);
 	if (file->details->is_hidden != is_hidden ||
 	    file->details->is_backup != is_backup) {
 		changed = TRUE;

@@ -325,7 +325,11 @@ caja_bookmark_icon_is_different (CajaBookmark *bookmark,
                                  GIcon *new_icon)
 {
     g_assert (CAJA_IS_BOOKMARK (bookmark));
-    g_assert (new_icon != NULL);
+
+    if (new_icon == NULL)
+    {
+        return FALSE;
+    }
 
     if (bookmark->details->icon == NULL)
     {
@@ -362,6 +366,10 @@ caja_bookmark_update_icon (CajaBookmark *bookmark)
                                       CAJA_FILE_ATTRIBUTES_FOR_ICON))
     {
         new_icon = caja_file_get_gicon (bookmark->details->file, 0);
+        if (new_icon == NULL)
+        {
+            return FALSE;
+        }
         if (caja_bookmark_icon_is_different (bookmark, new_icon))
         {
             if (bookmark->details->icon)
